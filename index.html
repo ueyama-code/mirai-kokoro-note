@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ミライ こころノート</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'calm-blue':   '#5B8DB8',
+            'calm-blue-d': '#4A7BA5',
+            'soft-teal':   '#7FB5A3',
+            'soft-teal-d': '#6AA392',
+            'lavender':    '#8B9DC3',
+            'selected-bl': '#B8D4E8',
+            'bg-main':     '#F0F4F8',
+            'bg-card':     '#FFFFFF',
+            'text-dark':   '#2C3E50',
+            'text-mid':    '#5D6D7E',
+            'crisis-red':  '#C0392B',
+            'crisis-bg':   '#FDECEA',
+            'warn-orange': '#E67E22',
+            'mood-low':    '#C0392B',
+            'mood-mid':    '#E67E22',
+            'mood-good':   '#7FB5A3',
+            'mood-great':  '#5B8DB8',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #F0F4F8 0%, #E8EEF4 100%);
+      min-height: 100vh;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      color: #2C3E50;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: linear-gradient(135deg, #5B8DB8 0%, #4A7BA5 100%);
+      color: white;
+      padding: 1.25rem 1rem 1rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(91,141,184,0.25);
+    }
+
+    /* ===== タブナビ ===== */
+    .tab-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid #D6E4F0;
+      display: flex;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(91,141,184,0.12);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 0.6rem 0.25rem 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #8B9DC3;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      transition: color 0.15s, background 0.15s;
+    }
+    .tab-btn.active {
+      color: #5B8DB8;
+      background: #F0F6FB;
+    }
+    .tab-btn .tab-icon { font-size: 1.35rem; }
+
+    /* ===== 共通ボタン ===== */
+    .btn-primary {
+      background: linear-gradient(135deg, #5B8DB8 0%, #4A7BA5 100%);
+      color: white;
+      border: none;
+      border-radius: 0.75rem;
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 3px 10px rgba(91,141,184,0.3);
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-primary:active { opacity: 0.85; transform: scale(0.98); }
+
+    .btn-secondary {
+      background: #7FB5A3;
+      color: white;
+      border: none;
+      border-radius: 0.75rem;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-secondary:active { opacity: 0.8; }
+
+    .btn-danger {
+      background: #C0392B;
+      color: white;
+      border: none;
+      border-radius: 0.6rem;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: white;
+      color: #5B8DB8;
+      border: 2px solid #5B8DB8;
+      border-radius: 0.75rem;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-outline:hover { background: #F0F6FB; }
+
+    /* ===== セクションラベル ===== */
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #5B8DB8;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2C3E50;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid #D6E4F0;
+    }
+
+    /* ===== カード ===== */
+    .card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.1rem 1rem;
+      box-shadow: 0 2px 8px rgba(91,141,184,0.1);
+      margin-bottom: 1rem;
+    }
+
+    /* ===== 体調スコア ===== */
+    .mood-btn {
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 50%;
+      border: 2px solid #D6E4F0;
+      background: white;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8B9DC3;
+    }
+    .mood-btn:active { transform: scale(0.93); }
+    .mood-btn.sel-low  { background: #C0392B; border-color: #C0392B; color: white; }
+    .mood-btn.sel-mid  { background: #E67E22; border-color: #E67E22; color: white; }
+    .mood-btn.sel-good { background: #7FB5A3; border-color: #7FB5A3; color: white; }
+    .mood-btn.sel-great{ background: #5B8DB8; border-color: #5B8DB8; color: white; }
+
+    /* ===== 睡眠の質 ===== */
+    .sleep-btn {
+      flex: 1;
+      padding: 0.5rem 0.3rem;
+      border: 2px solid #D6E4F0;
+      border-radius: 0.6rem;
+      background: white;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #8B9DC3;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .sleep-btn.selected { background: #5B8DB8; border-color: #5B8DB8; color: white; }
+
+    /* ===== 症状トグル ===== */
+    .symptom-toggle {
+      padding: 0.5rem 0.75rem;
+      border: 2px solid #D6E4F0;
+      border-radius: 2rem;
+      background: white;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: #5D6D7E;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .symptom-toggle.selected {
+      background: #B8D4E8;
+      border-color: #5B8DB8;
+      color: #2C3E50;
+      font-weight: 700;
+    }
+    .symptom-toggle.crisis-item {
+      border-color: #E8B4B0;
+      color: #922B21;
+      background: #FDECEA;
+    }
+    .symptom-toggle.crisis-item.selected {
+      background: #C0392B;
+      border-color: #C0392B;
+      color: white;
+    }
+
+    /* ===== アコーディオン ===== */
+    details > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+    }
+    details > summary::-webkit-details-marker { display: none; }
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.85rem;
+      background: #F0F6FB;
+      border-radius: 0.6rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #2C3E50;
+      margin-bottom: 0.5rem;
+    }
+    .category-header .chevron {
+      font-size: 0.75rem;
+      color: #8B9DC3;
+      transition: transform 0.2s;
+    }
+    details[open] .chevron { transform: rotate(180deg); }
+    .symptom-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0 0.25rem 0.5rem;
+    }
+
+    /* ===== 服薬コンプライアンス ===== */
+    .med-btn {
+      flex: 1;
+      padding: 0.6rem 0.3rem;
+      border: 2px solid #D6E4F0;
+      border-radius: 0.65rem;
+      background: white;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #8B9DC3;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .med-btn.taken   { background: #7FB5A3; border-color: #7FB5A3; color: white; }
+    .med-btn.partial { background: #E67E22; border-color: #E67E22; color: white; }
+    .med-btn.skipped { background: #C0392B; border-color: #C0392B; color: white; }
+
+    /* ===== 危機バナー ===== */
+    .crisis-banner {
+      background: #FDECEA;
+      border-left: 4px solid #C0392B;
+      border-radius: 0.65rem;
+      padding: 0.75rem 1rem;
+    }
+
+    /* ===== 履歴カード ===== */
+    .record-card {
+      background: white;
+      border-radius: 1rem;
+      border-left: 5px solid #5B8DB8;
+      padding: 1rem;
+      box-shadow: 0 2px 8px rgba(91,141,184,0.1);
+      margin-bottom: 0.85rem;
+    }
+    .record-card.has-crisis { border-left-color: #C0392B; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-mood-low   { background: #FDECEA; color: #C0392B; }
+    .badge-mood-mid   { background: #FEF3E7; color: #E67E22; }
+    .badge-mood-good  { background: #EAF5F1; color: #1E8449; }
+    .badge-mood-great { background: #EAF2F8; color: #2471A3; }
+    .badge-crisis     { background: #C0392B; color: white; }
+    .badge-taken      { background: #EAF5F1; color: #1E8449; }
+    .badge-partial    { background: #FEF3E7; color: #E67E22; }
+    .badge-skipped    { background: #FDECEA; color: #C0392B; }
+
+    /* ===== フォーム入力 ===== */
+    .form-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 2px solid #D6E4F0;
+      border-radius: 0.65rem;
+      font-size: 0.95rem;
+      color: #2C3E50;
+      background: white;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+    .form-input:focus { border-color: #5B8DB8; }
+
+    /* ===== 同期コード ===== */
+    .sync-code-box {
+      background: #F7FAFC;
+      border: 2px solid #D6E4F0;
+      border-radius: 0.65rem;
+      padding: 0.75rem;
+      font-size: 0.7rem;
+      word-break: break-all;
+      color: #5D6D7E;
+      max-height: 6rem;
+      overflow-y: auto;
+      font-family: monospace;
+    }
+
+    /* ===== オーバーレイ ===== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(44,62,80,0.6);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .overlay-card {
+      background: white;
+      border-radius: 1.25rem;
+      padding: 1.75rem 1.5rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 10px 40px rgba(44,62,80,0.2);
+    }
+
+    /* ===== モードバッジ ===== */
+    .mode-badge {
+      position: fixed;
+      top: 0.6rem;
+      right: 0.7rem;
+      z-index: 300;
+      padding: 0.2rem 0.65rem;
+      border-radius: 1rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #7FB5A3;
+      color: white;
+    }
+    .mode-badge.staff { background: #8B9DC3; }
+
+    /* ===== サマリーテキスト ===== */
+    .summary-textarea {
+      width: 100%;
+      min-height: 20rem;
+      padding: 0.85rem;
+      border: 2px solid #D6E4F0;
+      border-radius: 0.65rem;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: #2C3E50;
+      background: #F7FAFC;
+      font-family: "Hiragino Sans", monospace;
+      resize: vertical;
+      outline: none;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- モードバッジ -->
+<div id="modeBadge" class="mode-badge">本人モード</div>
+
+<!-- ===== ログイン オーバーレイ ===== -->
+<div id="loginOverlay" class="overlay">
+  <div class="overlay-card">
+    <div class="text-center mb-5">
+      <div class="text-3xl mb-2">🧠</div>
+      <h1 class="text-xl font-bold text-text-dark">ミライ こころノート</h1>
+      <p class="text-sm text-text-mid mt-1">こころと身体の記録ノート</p>
+      <p class="text-xs text-text-mid mt-0.5">ミライこどもケア訪問看護リハビリステーション</p>
+    </div>
+    <p class="text-sm font-semibold text-text-mid mb-3 text-center">ご利用者を選択してください</p>
+    <div class="flex flex-col gap-3">
+      <button onclick="loginAs('self')" class="btn-primary">本人として利用する</button>
+      <button onclick="loginAs('family')" class="btn-secondary w-full rounded-xl py-3 font-bold text-base">家族・支援者として利用する</button>
+      <button onclick="showStaffPasscode()" class="btn-outline">医療スタッフ用（パスコード入力）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== スタッフ パスコード オーバーレイ ===== -->
+<div id="staffOverlay" class="overlay hidden">
+  <div class="overlay-card">
+    <h2 class="text-lg font-bold text-text-dark mb-1">医療スタッフ認証</h2>
+    <p class="text-sm text-text-mid mb-4">4桁のパスコードを入力してください</p>
+    <input id="passcodeInput" type="password" maxlength="4" inputmode="numeric"
+      class="form-input text-center text-2xl tracking-widest mb-3" placeholder="····"
+      oninput="passcodeInput()">
+    <p id="passcodeError" class="text-crisis-red text-sm mb-3 hidden">パスコードが正しくありません</p>
+    <button onclick="cancelStaff()" class="btn-outline w-full">キャンセル</button>
+  </div>
+</div>
+
+<!-- ===== 同期コード表示 モーダル ===== -->
+<div id="syncModal" class="overlay hidden">
+  <div class="overlay-card">
+    <h2 class="text-base font-bold text-text-dark mb-1">同期コード</h2>
+    <p class="text-xs text-text-mid mb-3">このコードを医療機関と共有することで、担当者が記録を閲覧できます</p>
+    <div id="syncCodeDisplay" class="sync-code-box mb-3"></div>
+    <div class="flex gap-2">
+      <button onclick="copySyncCode()" class="btn-primary flex-1 py-2 text-sm">コピー</button>
+      <button onclick="document.getElementById('syncModal').classList.add('hidden')" class="btn-outline flex-1 py-2 text-sm">閉じる</button>
+    </div>
+    <p id="copiedMsg" class="text-soft-teal text-xs text-center mt-2 hidden">クリップボードにコピーしました</p>
+  </div>
+</div>
+
+<!-- ===== 同期コード読込 モーダル ===== -->
+<div id="importModal" class="overlay hidden">
+  <div class="overlay-card">
+    <h2 class="text-base font-bold text-text-dark mb-1">同期コードを読み込む</h2>
+    <p class="text-xs text-text-mid mb-3">医療機関から受け取った同期コードを貼り付けてください（スタッフモード専用）</p>
+    <textarea id="importCodeInput" rows="4" class="form-input text-xs font-mono mb-3" placeholder="同期コードを貼り付け..."></textarea>
+    <p id="importError" class="text-crisis-red text-xs mb-2 hidden">コードの読み込みに失敗しました</p>
+    <div class="flex gap-2">
+      <button onclick="doImportSyncCode()" class="btn-primary flex-1 py-2 text-sm">読み込む</button>
+      <button onclick="document.getElementById('importModal').classList.add('hidden')" class="btn-outline flex-1 py-2 text-sm">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== メインコンテンツ ===== -->
+<div id="mainApp" class="hidden flex flex-col min-h-screen">
+
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <h1 class="text-xl font-bold tracking-wide">ミライ こころノート</h1>
+    <p class="text-xs opacity-80 mt-0.5">ミライこどもケア訪問看護リハビリステーション</p>
+  </header>
+
+  <!-- メインスクロール領域 -->
+  <main class="flex-1 overflow-y-auto pb-28 px-4 pt-4">
+    <div class="max-w-2xl mx-auto">
+
+      <!-- ===== 記録入力 画面 ===== -->
+      <div id="screen-record">
+
+        <!-- 危機サポートバナー -->
+        <div class="crisis-banner mb-4">
+          <p class="text-xs font-bold text-crisis-red">緊急の場合・自殺念慮がある場合</p>
+          <p class="text-xs text-crisis-red mt-0.5">
+            オンコール（ミライこどもケア訪問看護）：<a href="tel:0829629975" class="underline font-bold">082-962-9975</a>
+          </p>
+        </div>
+
+        <div class="card">
+          <!-- 日付 -->
+          <div class="mb-5">
+            <div class="section-label">記録日</div>
+            <input type="date" id="recordDate" class="form-input">
+          </div>
+
+          <!-- 体調スコア -->
+          <div class="mb-5">
+            <div class="section-label">体調スコア</div>
+            <p class="text-xs text-text-mid mb-2">1（最悪） 〜 10（絶好調）で今日の体調を選択してください</p>
+            <div id="moodScale" class="flex gap-1.5 flex-wrap justify-center">
+              <!-- JSで生成 -->
+            </div>
+            <p id="moodLabel" class="text-center text-xs mt-2 text-text-mid h-4"></p>
+          </div>
+
+          <!-- 睡眠状況 -->
+          <div class="mb-5">
+            <div class="section-label">睡眠状況</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-text-mid block mb-1">睡眠時間（時間）</label>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="sleepHours" min="0" max="24" step="0.5"
+                    class="form-input" placeholder="例：6.5">
+                  <span class="text-sm text-text-mid whitespace-nowrap">時間</span>
+                </div>
+              </div>
+              <div>
+                <label class="text-xs text-text-mid block mb-1">睡眠の質</label>
+                <div class="flex gap-1">
+                  <button class="sleep-btn" data-quality="good" onclick="selectSleep(this)">良好</button>
+                  <button class="sleep-btn" data-quality="fair" onclick="selectSleep(this)">普通</button>
+                  <button class="sleep-btn" data-quality="poor" onclick="selectSleep(this)">不良</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 症状チェックリスト -->
+        <div class="card">
+          <div class="section-title">症状チェックリスト</div>
+          <p class="text-xs text-text-mid mb-3">本日該当する症状をすべて選択してください（複数選択可）</p>
+
+          <!-- 気分・感情 -->
+          <details open class="mb-3">
+            <summary>
+              <div class="category-header">
+                <span>気分・感情</span>
+                <span class="chevron">▼</span>
+              </div>
+            </summary>
+            <div class="symptom-grid">
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">抑うつ気分（気力・意欲の著しい低下）</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">不安感・恐怖感（パニック発作を含む）</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">焦燥感・易怒性（イライラが抑えられない）</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">気分の高揚・躁状態</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">感情の起伏が激しい（気分の波）</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">感情麻痺・感覚の鈍化（何も感じない）</button>
+              <button class="symptom-toggle crisis-item" data-crisis="true" onclick="toggleSymptom(this)">⚠ 希死念慮・自殺念慮</button>
+            </div>
+          </details>
+
+          <!-- 思考・認知 -->
+          <details open class="mb-3">
+            <summary>
+              <div class="category-header">
+                <span>思考・認知</span>
+                <span class="chevron">▼</span>
+              </div>
+            </summary>
+            <div class="symptom-grid">
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">集中力の著しい低下</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">記憶障害・健忘（物忘れの増加）</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">強迫思考・反芻思考（嫌なことが頭から離れない）</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">自己否定・無価値感</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">思考途絶・思考散乱（考えがまとまらない）</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">幻聴・幻視・妄想</button>
+            </div>
+          </details>
+
+          <!-- 行動・活動 -->
+          <details open class="mb-3">
+            <summary>
+              <div class="category-header">
+                <span>行動・活動</span>
+                <span class="chevron">▼</span>
+              </div>
+            </summary>
+            <div class="symptom-grid">
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">活動量の著しい低下（起床・外出困難）</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">過活動・多弁・多動（じっとしていられない）</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">社会的孤立・引きこもり</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">自傷行為</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">衝動的行動・問題行動</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">過度の飲酒・物質使用</button>
+            </div>
+          </details>
+
+          <!-- 身体症状 -->
+          <details open class="mb-3">
+            <summary>
+              <div class="category-header">
+                <span>身体症状</span>
+                <span class="chevron">▼</span>
+              </div>
+            </summary>
+            <div class="symptom-grid">
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">入眠困難・中途覚醒・早朝覚醒</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">過眠・日中の強い眠気</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">食欲不振・体重減少</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">過食・むちゃ食い</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">強い疲労感・倦怠感</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">頭痛・動悸・身体的疼痛</button>
+            </div>
+          </details>
+
+          <!-- 対人・社会 -->
+          <details open class="mb-2">
+            <summary>
+              <div class="category-header">
+                <span>対人・社会</span>
+                <span class="chevron">▼</span>
+              </div>
+            </summary>
+            <div class="symptom-grid">
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">対人過敏・人との接触が辛い</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">孤立感・疎外感</button>
+              <button class="symptom-toggle" onclick="toggleSymptom(this)">依存傾向の増強（人や物への過度の依存）</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- 服薬状況 -->
+        <div class="card">
+          <div class="section-title">服薬状況</div>
+          <div class="mb-3">
+            <label class="text-xs text-text-mid block mb-1">薬剤名（任意）</label>
+            <input type="text" id="medName" class="form-input" placeholder="例：エスシタロプラム 10mg">
+          </div>
+          <div>
+            <label class="text-xs text-text-mid block mb-1.5">服薬コンプライアンス</label>
+            <div class="flex gap-2">
+              <button class="med-btn" data-compliance="taken" onclick="selectMed(this)">✓ 服用済</button>
+              <button class="med-btn" data-compliance="partial" onclick="selectMed(this)">△ 一部服用</button>
+              <button class="med-btn" data-compliance="skipped" onclick="selectMed(this)">✗ 未服用</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 特記事項 -->
+        <div class="card">
+          <div class="section-title">特記事項（自由記述）</div>
+          <textarea id="recordMemo" class="form-input" rows="4"
+            placeholder="診察時の申し送り事項・本日の状況・気になったことなどを記入してください"></textarea>
+        </div>
+
+        <button onclick="saveRecord()" class="btn-primary mb-4">記録を保存する</button>
+        <p id="saveSuccess" class="text-soft-teal text-center font-bold text-sm mb-4 hidden">記録を保存しました</p>
+      </div>
+
+      <!-- ===== 記録履歴 画面 ===== -->
+      <div id="screen-history" class="hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold">記録履歴</h2>
+          <span id="historyCount" class="text-xs text-text-mid"></span>
+        </div>
+
+        <!-- 削除フィルター -->
+        <div class="card mb-4">
+          <p class="text-xs font-bold text-text-mid mb-2">日付範囲を指定して一括削除</p>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <input type="date" id="deleteFrom" class="form-input text-sm">
+            <input type="date" id="deleteTo" class="form-input text-sm">
+          </div>
+          <button onclick="deleteByRange()" class="btn-danger w-full text-sm py-2">選択範囲を削除</button>
+        </div>
+
+        <div id="historyList"></div>
+        <p id="historyEmpty" class="text-center text-text-mid text-sm py-8 hidden">記録がありません</p>
+      </div>
+
+      <!-- ===== 診察準備 画面 ===== -->
+      <div id="screen-doctor" class="hidden">
+        <h2 class="text-lg font-bold mb-4">診察準備</h2>
+
+        <!-- サマリー生成 -->
+        <div class="card mb-4">
+          <div class="section-title">診察用サマリーの生成</div>
+          <p class="text-xs text-text-mid mb-3">対象期間を指定して、主治医向けの申し送りサマリーを生成します</p>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <div>
+              <label class="text-xs text-text-mid block mb-1">開始日</label>
+              <input type="date" id="summaryFrom" class="form-input text-sm">
+            </div>
+            <div>
+              <label class="text-xs text-text-mid block mb-1">終了日</label>
+              <input type="date" id="summaryTo" class="form-input text-sm">
+            </div>
+          </div>
+          <button onclick="generateSummary()" class="btn-primary mb-3">サマリーを生成する</button>
+          <div id="summaryArea" class="hidden">
+            <textarea id="summaryOutput" class="summary-textarea" readonly></textarea>
+            <button onclick="copySummary()" class="btn-secondary w-full mt-2 rounded-xl py-2.5 text-sm font-bold">サマリーをコピー</button>
+            <p id="summaryCopied" class="text-soft-teal text-xs text-center mt-1 hidden">コピーしました</p>
+          </div>
+        </div>
+
+        <!-- 同期コード共有 -->
+        <div class="card mb-4">
+          <div class="section-title">医療機関と記録を共有する</div>
+          <p class="text-xs text-text-mid mb-3">同期コードを生成して担当医・支援者と共有できます。コードは端末内のデータをBase64形式で変換したものです</p>
+          <button onclick="generateSyncCode()" class="btn-outline w-full mb-2">同期コードを生成する</button>
+        </div>
+
+        <!-- ログアウト -->
+        <button onclick="logout()" class="btn-outline w-full mb-4 text-text-mid border-gray-300">ログアウト</button>
+      </div>
+
+      <!-- ===== スタッフ管理 画面 ===== -->
+      <div id="screen-staff" class="hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold">スタッフ管理画面</h2>
+          <button onclick="staffLogout()" class="btn-danger text-xs px-3 py-1.5">ログアウト</button>
+        </div>
+
+        <!-- 統計サマリー -->
+        <div id="staffStats" class="card mb-4"></div>
+
+        <!-- CSVエクスポート -->
+        <div class="card mb-4">
+          <div class="section-title">データエクスポート</div>
+          <button onclick="exportCSV()" class="btn-secondary w-full rounded-xl py-2.5 font-bold">CSVファイルをダウンロード</button>
+        </div>
+
+        <!-- 同期コード読み込み -->
+        <div class="card mb-4">
+          <div class="section-title">同期コードの読み込み</div>
+          <p class="text-xs text-text-mid mb-3">利用者から受け取った同期コードを読み込んで記録を閲覧します（端末内には保存されません）</p>
+          <button onclick="document.getElementById('importModal').classList.remove('hidden')" class="btn-outline w-full">同期コードを入力する</button>
+        </div>
+
+        <!-- 記録一覧 -->
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-text-dark">全記録一覧</h3>
+          <span id="staffRecordCount" class="text-xs text-text-mid"></span>
+        </div>
+        <div id="staffRecordList"></div>
+        <p id="staffEmpty" class="text-center text-text-mid text-sm py-8 hidden">記録がありません</p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- タブナビ（利用者モード） -->
+  <nav id="userTabNav" class="tab-nav">
+    <button class="tab-btn active" data-tab="record" onclick="switchTab('record', this)">
+      <span class="tab-icon">📝</span>
+      <span>記録入力</span>
+    </button>
+    <button class="tab-btn" data-tab="history" onclick="switchTab('history', this)">
+      <span class="tab-icon">📋</span>
+      <span>記録履歴</span>
+    </button>
+    <button class="tab-btn" data-tab="doctor" onclick="switchTab('doctor', this)">
+      <span class="tab-icon">🏥</span>
+      <span>診察準備</span>
+    </button>
+  </nav>
+
+</div><!-- /mainApp -->
+
+<script>
+// ===================================================
+// 定数・状態
+// ===================================================
+const STAFF_PASSCODE = '1234';
+const STORAGE_KEY = 'adultMentalRecords';
+
+let currentMode = 'user';      // 'user' | 'staff'
+let selectedMood = null;
+let selectedSleepQuality = null;
+let selectedMedCompliance = null;
+let selectedSymptoms = [];
+let sessionRecords = null;     // 同期コード読み込み時の一時データ
+
+const MOOD_LABELS = {
+  1: 'とても辛い', 2: 'とても辛い',
+  3: '辛い', 4: '辛い',
+  5: '普通', 6: '普通',
+  7: '良い', 8: '良い',
+  9: 'とても良い', 10: 'とても良い'
+};
+
+const SLEEP_LABELS = { good: '良好', fair: '普通', poor: '不良' };
+const MED_LABELS   = { taken: '服用済', partial: '一部服用', skipped: '未服用' };
+const DAYS         = ['日', '月', '火', '水', '木', '金', '土'];
+
+// ===================================================
+// LocalStorage
+// ===================================================
+function loadRecords() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch { return []; }
+}
+
+function saveRecords(records) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+// ===================================================
+// 初期化
+// ===================================================
+function initApp() {
+  buildMoodScale();
+  const today = todayString();
+  document.getElementById('recordDate').value = today;
+  document.getElementById('summaryFrom').value = offsetDate(today, -30);
+  document.getElementById('summaryTo').value = today;
+}
+
+function todayString() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function offsetDate(dateStr, days) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function buildMoodScale() {
+  const wrap = document.getElementById('moodScale');
+  wrap.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'mood-btn';
+    btn.dataset.mood = i;
+    btn.textContent = i;
+    btn.onclick = () => selectMood(i);
+    wrap.appendChild(btn);
+  }
+}
+
+// ===================================================
+// ログイン
+// ===================================================
+function loginAs(role) {
+  currentMode = 'user';
+  localStorage.setItem('appMode', 'user');
+  localStorage.setItem('userRole', role);
+  document.getElementById('loginOverlay').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  updateModeBadge(role === 'family' ? '支援者モード' : '本人モード', false);
+  switchTab('record', document.querySelector('[data-tab="record"]'));
+}
+
+function showStaffPasscode() {
+  document.getElementById('loginOverlay').classList.add('hidden');
+  document.getElementById('staffOverlay').classList.remove('hidden');
+  document.getElementById('passcodeInput').value = '';
+  document.getElementById('passcodeError').classList.add('hidden');
+}
+
+function passcodeInput() {
+  const val = document.getElementById('passcodeInput').value;
+  if (val.length === 4) {
+    if (val === STAFF_PASSCODE) {
+      enterStaffMode();
+    } else {
+      document.getElementById('passcodeError').classList.remove('hidden');
+      document.getElementById('passcodeInput').value = '';
+    }
+  }
+}
+
+function enterStaffMode() {
+  currentMode = 'staff';
+  document.getElementById('staffOverlay').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  updateModeBadge('スタッフモード', true);
+  showStaffScreen();
+}
+
+function cancelStaff() {
+  document.getElementById('staffOverlay').classList.add('hidden');
+  document.getElementById('loginOverlay').classList.remove('hidden');
+}
+
+function updateModeBadge(label, isStaff) {
+  const b = document.getElementById('modeBadge');
+  b.textContent = label;
+  b.className = isStaff ? 'mode-badge staff' : 'mode-badge';
+}
+
+function logout() {
+  document.getElementById('mainApp').classList.add('hidden');
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  currentMode = 'user';
+}
+
+function staffLogout() {
+  logout();
+  sessionRecords = null;
+}
+
+// ===================================================
+// タブ切り替え
+// ===================================================
+function switchTab(tab, btnEl) {
+  ['record', 'history', 'doctor'].forEach(t => {
+    document.getElementById('screen-' + t).classList.add('hidden');
+  });
+  document.getElementById('screen-staff').classList.add('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+  document.getElementById('screen-' + tab).classList.remove('hidden');
+  if (btnEl) btnEl.classList.add('active');
+
+  if (tab === 'history') renderHistory();
+}
+
+function showStaffScreen() {
+  ['record', 'history', 'doctor'].forEach(t => {
+    document.getElementById('screen-' + t).classList.add('hidden');
+  });
+  document.getElementById('screen-staff').classList.remove('hidden');
+  document.getElementById('userTabNav').classList.add('hidden');
+  renderStaffScreen();
+}
+
+// ===================================================
+// 体調スコア選択
+// ===================================================
+function selectMood(val) {
+  selectedMood = val;
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.className = 'mood-btn';
+  });
+  const target = document.querySelector(`.mood-btn[data-mood="${val}"]`);
+  if (!target) return;
+  if (val <= 3) target.classList.add('sel-low');
+  else if (val <= 6) target.classList.add('sel-mid');
+  else if (val <= 8) target.classList.add('sel-good');
+  else target.classList.add('sel-great');
+  document.getElementById('moodLabel').textContent = MOOD_LABELS[val];
+}
+
+// ===================================================
+// 睡眠の質
+// ===================================================
+function selectSleep(btn) {
+  document.querySelectorAll('.sleep-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedSleepQuality = btn.dataset.quality;
+}
+
+// ===================================================
+// 症状トグル
+// ===================================================
+function toggleSymptom(btn) {
+  const name = btn.textContent.trim();
+  if (btn.classList.contains('selected')) {
+    btn.classList.remove('selected');
+    selectedSymptoms = selectedSymptoms.filter(s => s !== name);
+  } else {
+    btn.classList.add('selected');
+    if (!selectedSymptoms.includes(name)) selectedSymptoms.push(name);
+  }
+}
+
+// ===================================================
+// 服薬コンプライアンス
+// ===================================================
+function selectMed(btn) {
+  document.querySelectorAll('.med-btn').forEach(b => b.classList.remove('taken', 'partial', 'skipped'));
+  const compliance = btn.dataset.compliance;
+  btn.classList.add(compliance);
+  selectedMedCompliance = compliance;
+}
+
+// ===================================================
+// 記録の保存
+// ===================================================
+function saveRecord() {
+  const date = document.getElementById('recordDate').value;
+  if (!date) { alert('記録日を選択してください'); return; }
+
+  const sleepHoursRaw = document.getElementById('sleepHours').value;
+  const hasCrisis = selectedSymptoms.some(s => s.includes('希死念慮') || s.includes('自殺念慮'));
+
+  const record = {
+    id: Date.now(),
+    date,
+    moodScore: selectedMood,
+    sleepHours: sleepHoursRaw !== '' ? parseFloat(sleepHoursRaw) : null,
+    sleepQuality: selectedSleepQuality,
+    symptoms: [...selectedSymptoms],
+    medication: {
+      name: document.getElementById('medName').value.trim(),
+      compliance: selectedMedCompliance
+    },
+    hasCrisisSymptom: hasCrisis,
+    memo: document.getElementById('recordMemo').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+
+  const records = loadRecords();
+  records.push(record);
+  saveRecords(records);
+
+  resetForm();
+  const msg = document.getElementById('saveSuccess');
+  msg.classList.remove('hidden');
+  setTimeout(() => msg.classList.add('hidden'), 2500);
+}
+
+function resetForm() {
+  document.getElementById('recordDate').value = todayString();
+  document.getElementById('sleepHours').value = '';
+  document.getElementById('medName').value = '';
+  document.getElementById('recordMemo').value = '';
+  selectedMood = null;
+  selectedSleepQuality = null;
+  selectedMedCompliance = null;
+  selectedSymptoms = [];
+  document.querySelectorAll('.mood-btn').forEach(b => b.className = 'mood-btn');
+  document.getElementById('moodLabel').textContent = '';
+  document.querySelectorAll('.sleep-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.symptom-toggle').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.med-btn').forEach(b => b.classList.remove('taken', 'partial', 'skipped'));
+}
+
+// ===================================================
+// 履歴表示
+// ===================================================
+function renderHistory() {
+  const records = loadRecords().sort((a, b) => b.date.localeCompare(a.date));
+  const list = document.getElementById('historyList');
+  const empty = document.getElementById('historyEmpty');
+  const count = document.getElementById('historyCount');
+
+  count.textContent = `${records.length}件`;
+
+  if (records.length === 0) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  list.innerHTML = records.map(r => buildRecordCard(r, true)).join('');
+}
+
+function buildRecordCard(r, showDelete) {
+  const d = new Date(r.date + 'T00:00:00');
+  const dateStr = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${DAYS[d.getDay()]}）`;
+  const moodBadge = r.moodScore ? moodBadgeHtml(r.moodScore) : '';
+  const crisisBadge = r.hasCrisisSymptom
+    ? '<span class="badge badge-crisis ml-1">⚠ 希死念慮・自殺念慮</span>' : '';
+  const sleepStr = buildSleepStr(r);
+  const medStr = buildMedStr(r);
+  const symptomsStr = r.symptoms.length
+    ? r.symptoms.map(s => `<span class="inline-block bg-selected-bl text-text-dark text-xs px-2 py-0.5 rounded-full mr-1 mb-1">${s}</span>`).join('')
+    : '<span class="text-xs text-text-mid">なし</span>';
+  const memoStr = r.memo ? `<div class="mt-2 text-xs text-text-mid border-t border-gray-100 pt-2 whitespace-pre-wrap">${escHtml(r.memo)}</div>` : '';
+  const deleteBtn = showDelete
+    ? `<button onclick="deleteRecord(${r.id})" class="btn-danger text-xs px-2 py-1 mt-2">削除</button>` : '';
+
+  return `
+    <div class="record-card ${r.hasCrisisSymptom ? 'has-crisis' : ''}">
+      <div class="flex items-start justify-between flex-wrap gap-1 mb-2">
+        <span class="font-bold text-sm">${dateStr}</span>
+        <div>${moodBadge}${crisisBadge}</div>
+      </div>
+      ${sleepStr}
+      ${medStr}
+      <div class="mt-2">
+        <span class="text-xs font-semibold text-text-mid block mb-1">症状</span>
+        <div class="flex flex-wrap">${symptomsStr}</div>
+      </div>
+      ${memoStr}
+      ${deleteBtn}
+    </div>`;
+}
+
+function moodBadgeHtml(score) {
+  let cls = 'badge-mood-great';
+  let label = '絶好調';
+  if (score <= 2) { cls = 'badge-mood-low'; label = 'とても辛い'; }
+  else if (score <= 4) { cls = 'badge-mood-low'; label = '辛い'; }
+  else if (score <= 6) { cls = 'badge-mood-mid'; label = '普通'; }
+  else if (score <= 8) { cls = 'badge-mood-good'; label = '良い'; }
+  return `<span class="badge ${cls}">体調 ${score}/10（${label}）</span>`;
+}
+
+function buildSleepStr(r) {
+  if (r.sleepHours == null && !r.sleepQuality) return '';
+  const h = r.sleepHours != null ? `${r.sleepHours}時間` : '';
+  const q = r.sleepQuality ? `　質：${SLEEP_LABELS[r.sleepQuality] || r.sleepQuality}` : '';
+  return `<div class="text-xs text-text-mid mb-1">睡眠：${h}${q}</div>`;
+}
+
+function buildMedStr(r) {
+  if (!r.medication) return '';
+  const { name, compliance } = r.medication;
+  if (!name && !compliance) return '';
+  const badgeCls = { taken: 'badge-taken', partial: 'badge-partial', skipped: 'badge-skipped' }[compliance] || '';
+  const compLabel = compliance ? `<span class="badge ${badgeCls} ml-1">${MED_LABELS[compliance] || compliance}</span>` : '';
+  const nameStr = name ? escHtml(name) : '（薬剤名未入力）';
+  return `<div class="text-xs text-text-mid mb-1">服薬：${nameStr}${compLabel}</div>`;
+}
+
+function deleteRecord(id) {
+  if (!confirm('この記録を削除してもよいですか？')) return;
+  const records = loadRecords().filter(r => r.id !== id);
+  saveRecords(records);
+  renderHistory();
+}
+
+function deleteByRange() {
+  const from = document.getElementById('deleteFrom').value;
+  const to   = document.getElementById('deleteTo').value;
+  if (!from || !to) { alert('削除範囲の開始日と終了日を選択してください'); return; }
+  if (from > to) { alert('開始日は終了日より前の日付を選択してください'); return; }
+  if (!confirm(`${from} 〜 ${to} の記録をすべて削除しますか？`)) return;
+  const records = loadRecords().filter(r => r.date < from || r.date > to);
+  saveRecords(records);
+  renderHistory();
+}
+
+// ===================================================
+// サマリー生成
+// ===================================================
+function generateSummary() {
+  const from = document.getElementById('summaryFrom').value;
+  const to   = document.getElementById('summaryTo').value;
+  if (!from || !to) { alert('対象期間を指定してください'); return; }
+  if (from > to) { alert('開始日は終了日より前を選択してください'); return; }
+
+  const all = loadRecords();
+  const records = all.filter(r => r.date >= from && r.date <= to)
+                     .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (records.length === 0) {
+    alert('指定期間内に記録がありません');
+    return;
+  }
+
+  const text = buildSummaryText(records, from, to);
+  document.getElementById('summaryOutput').value = text;
+  document.getElementById('summaryArea').classList.remove('hidden');
+}
+
+function buildSummaryText(records, from, to) {
+  const fmtDate = d => {
+    const dt = new Date(d + 'T00:00:00');
+    return `${dt.getFullYear()}年${dt.getMonth()+1}月${dt.getDate()}日（${DAYS[dt.getDay()]}）`;
+  };
+
+  const lines = [];
+  lines.push('【ミライ こころノート　診察用サマリー】');
+  lines.push(`対象期間：${fmtDate(from)} 〜 ${fmtDate(to)}　記録日数：${records.length}日`);
+  lines.push('');
+
+  // 体調スコア
+  const moodRecs = records.filter(r => r.moodScore != null);
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('【体調スコアの推移】');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  if (moodRecs.length) {
+    const avg = (moodRecs.reduce((s, r) => s + r.moodScore, 0) / moodRecs.length).toFixed(1);
+    const minR = moodRecs.reduce((a, b) => a.moodScore <= b.moodScore ? a : b);
+    const maxR = moodRecs.reduce((a, b) => a.moodScore >= b.moodScore ? a : b);
+    const lowCount = moodRecs.filter(r => r.moodScore <= 4).length;
+    lines.push(`・平均スコア：${avg} / 10`);
+    lines.push(`・最低スコア：${minR.moodScore}（${fmtDate(minR.date)}）`);
+    lines.push(`・最高スコア：${maxR.moodScore}（${fmtDate(maxR.date)}）`);
+    lines.push(`・スコア4以下の日数：${lowCount}日 / ${moodRecs.length}日中`);
+  } else {
+    lines.push('・記録なし');
+  }
+  lines.push('');
+
+  // 睡眠
+  const sleepRecs = records.filter(r => r.sleepHours != null);
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('【睡眠状況】');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  if (sleepRecs.length) {
+    const avgSleep = (sleepRecs.reduce((s, r) => s + r.sleepHours, 0) / sleepRecs.length).toFixed(1);
+    const qCount = { good: 0, fair: 0, poor: 0 };
+    records.filter(r => r.sleepQuality).forEach(r => { if (qCount[r.sleepQuality] !== undefined) qCount[r.sleepQuality]++; });
+    lines.push(`・平均睡眠時間：${avgSleep}時間`);
+    lines.push(`・睡眠の質（良好 / 普通 / 不良）：${qCount.good}日 / ${qCount.fair}日 / ${qCount.poor}日`);
+  } else {
+    lines.push('・記録なし');
+  }
+  lines.push('');
+
+  // 服薬
+  const medRecs = records.filter(r => r.medication && r.medication.compliance);
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('【服薬コンプライアンス】');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  if (medRecs.length) {
+    const mc = { taken: 0, partial: 0, skipped: 0 };
+    medRecs.forEach(r => { if (mc[r.medication.compliance] !== undefined) mc[r.medication.compliance]++; });
+    const compRate = Math.round((mc.taken + mc.partial * 0.5) / medRecs.length * 100);
+    lines.push(`・服用済：${mc.taken}日　一部服用：${mc.partial}日　未服用：${mc.skipped}日`);
+    lines.push(`・コンプライアンス率（目安）：${compRate}%`);
+    const medNames = [...new Set(medRecs.map(r => r.medication.name).filter(Boolean))];
+    if (medNames.length) lines.push(`・記録された薬剤：${medNames.join('、')}`);
+  } else {
+    lines.push('・記録なし');
+  }
+  lines.push('');
+
+  // 希死念慮
+  const crisisRecs = records.filter(r => r.hasCrisisSymptom);
+  if (crisisRecs.length) {
+    lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    lines.push(`⚠【希死念慮・自殺念慮が記録された日】：${crisisRecs.length}日`);
+    lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    crisisRecs.forEach(r => lines.push(`　・${fmtDate(r.date)}`));
+    lines.push('');
+  }
+
+  // 主要症状
+  const symptomCount = {};
+  records.forEach(r => r.symptoms.forEach(s => { symptomCount[s] = (symptomCount[s] || 0) + 1; }));
+  const sorted = Object.entries(symptomCount).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('【主要症状（出現頻度順　上位10項目）】');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  if (sorted.length) {
+    sorted.forEach(([s, c], i) => lines.push(`${i+1}. ${s}：${c}日に出現`));
+  } else {
+    lines.push('・症状の記録なし');
+  }
+  lines.push('');
+
+  // 週別体調
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('【週別体調スコア推移】');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  const weeks = groupByWeek(records);
+  weeks.forEach(w => {
+    const wMood = w.records.filter(r => r.moodScore != null);
+    const wAvg = wMood.length ? (wMood.reduce((s, r) => s + r.moodScore, 0) / wMood.length).toFixed(1) : '－';
+    lines.push(`${w.label}：平均体調 ${wAvg}　記録 ${w.records.length}日`);
+  });
+  lines.push('');
+
+  // 日別詳細
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('【日別詳細記録】');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  records.forEach(r => {
+    lines.push(`${fmtDate(r.date)}`);
+    const moodStr = r.moodScore != null ? `体調：${r.moodScore}/10（${MOOD_LABELS[r.moodScore]}）` : '体調：未記録';
+    const slpStr  = r.sleepHours != null ? `　睡眠：${r.sleepHours}h（${r.sleepQuality ? SLEEP_LABELS[r.sleepQuality] : '質未記録'}）` : '';
+    const medStr  = r.medication && r.medication.compliance ? `　服薬：${MED_LABELS[r.medication.compliance]}` : '';
+    lines.push(`  ${moodStr}${slpStr}${medStr}`);
+    if (r.hasCrisisSymptom) lines.push('  ⚠ 希死念慮・自殺念慮あり');
+    if (r.symptoms.length) lines.push(`  症状：${r.symptoms.join('、')}`);
+    if (r.memo) lines.push(`  特記事項：${r.memo}`);
+    lines.push('');
+  });
+
+  return lines.join('\n');
+}
+
+function groupByWeek(records) {
+  const weeks = [];
+  let weekStart = null, weekEnd = null, weekRecs = [];
+
+  records.forEach(r => {
+    const d = new Date(r.date + 'T00:00:00');
+    const mon = new Date(d);
+    mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const monStr = mon.toISOString().slice(0, 10);
+
+    if (monStr !== weekStart) {
+      if (weekStart) weeks.push({ label: fmtWeekLabel(weekStart, weekEnd), records: weekRecs });
+      weekStart = monStr;
+      weekEnd = r.date;
+      weekRecs = [r];
+    } else {
+      weekEnd = r.date;
+      weekRecs.push(r);
+    }
+  });
+  if (weekStart) weeks.push({ label: fmtWeekLabel(weekStart, weekEnd), records: weekRecs });
+  return weeks;
+}
+
+function fmtWeekLabel(from, to) {
+  const f = new Date(from + 'T00:00:00'), t = new Date(to + 'T00:00:00');
+  return `${f.getMonth()+1}/${f.getDate()}〜${t.getMonth()+1}/${t.getDate()}`;
+}
+
+function copySummary() {
+  const text = document.getElementById('summaryOutput').value;
+  navigator.clipboard.writeText(text).then(() => {
+    const msg = document.getElementById('summaryCopied');
+    msg.classList.remove('hidden');
+    setTimeout(() => msg.classList.add('hidden'), 2000);
+  });
+}
+
+// ===================================================
+// 同期コード
+// ===================================================
+function generateSyncCode() {
+  const records = loadRecords();
+  if (records.length === 0) { alert('記録がありません'); return; }
+  const json = JSON.stringify(records);
+  const code = btoa(unescape(encodeURIComponent(json)));
+  document.getElementById('syncCodeDisplay').textContent = code;
+  document.getElementById('syncModal').classList.remove('hidden');
+}
+
+function copySyncCode() {
+  const code = document.getElementById('syncCodeDisplay').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const msg = document.getElementById('copiedMsg');
+    msg.classList.remove('hidden');
+    setTimeout(() => msg.classList.add('hidden'), 2000);
+  });
+}
+
+function doImportSyncCode() {
+  const code = document.getElementById('importCodeInput').value.trim();
+  try {
+    const json = decodeURIComponent(escape(atob(code)));
+    sessionRecords = JSON.parse(json);
+    document.getElementById('importModal').classList.add('hidden');
+    document.getElementById('importCodeInput').value = '';
+    document.getElementById('importError').classList.add('hidden');
+    renderStaffScreen(true);
+  } catch {
+    document.getElementById('importError').classList.remove('hidden');
+  }
+}
+
+// ===================================================
+// スタッフ画面
+// ===================================================
+function renderStaffScreen(fromSync) {
+  const records = (fromSync && sessionRecords) ? sessionRecords : loadRecords();
+  records.sort((a, b) => b.date.localeCompare(a.date));
+
+  const statsEl = document.getElementById('staffStats');
+  statsEl.innerHTML = buildStatsHtml(records);
+
+  const countEl = document.getElementById('staffRecordCount');
+  countEl.textContent = `${records.length}件`;
+
+  const list = document.getElementById('staffRecordList');
+  const empty = document.getElementById('staffEmpty');
+
+  if (records.length === 0) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  list.innerHTML = records.map(r => buildRecordCard(r, false)).join('');
+}
+
+function buildStatsHtml(records) {
+  if (!records.length) return '<p class="text-sm text-text-mid">記録なし</p>';
+  const moodRecs = records.filter(r => r.moodScore != null);
+  const avgMood = moodRecs.length ? (moodRecs.reduce((s, r) => s + r.moodScore, 0) / moodRecs.length).toFixed(1) : '－';
+  const crisisCount = records.filter(r => r.hasCrisisSymptom).length;
+  const medRecs = records.filter(r => r.medication && r.medication.compliance);
+  const taken = medRecs.filter(r => r.medication.compliance === 'taken').length;
+  const compRate = medRecs.length ? Math.round((taken / medRecs.length) * 100) : null;
+
+  return `
+    <div class="section-title">統計サマリー（全期間）</div>
+    <div class="grid grid-cols-2 gap-3 text-center">
+      <div class="bg-bg-main rounded-lg p-3">
+        <div class="text-xl font-bold text-calm-blue">${avgMood}</div>
+        <div class="text-xs text-text-mid">平均体調スコア</div>
+      </div>
+      <div class="bg-bg-main rounded-lg p-3">
+        <div class="text-xl font-bold ${crisisCount > 0 ? 'text-crisis-red' : 'text-soft-teal'}">${crisisCount}日</div>
+        <div class="text-xs text-text-mid">希死念慮記録日</div>
+      </div>
+      <div class="bg-bg-main rounded-lg p-3">
+        <div class="text-xl font-bold text-text-dark">${records.length}件</div>
+        <div class="text-xs text-text-mid">総記録数</div>
+      </div>
+      <div class="bg-bg-main rounded-lg p-3">
+        <div class="text-xl font-bold text-soft-teal">${compRate !== null ? compRate + '%' : '－'}</div>
+        <div class="text-xs text-text-mid">服薬コンプライアンス率</div>
+      </div>
+    </div>`;
+}
+
+// ===================================================
+// CSVエクスポート
+// ===================================================
+function exportCSV() {
+  const records = loadRecords().sort((a, b) => a.date.localeCompare(b.date));
+  if (!records.length) { alert('エクスポートする記録がありません'); return; }
+
+  const header = '日付,曜日,体調スコア,睡眠時間（h）,睡眠の質,服薬コンプライアンス,薬剤名,症状,希死念慮フラグ,特記事項,記録日時';
+  const rows = records.map(r => {
+    const d = new Date(r.date + 'T00:00:00');
+    const day = DAYS[d.getDay()];
+    const crisis = r.hasCrisisSymptom ? 'あり' : 'なし';
+    const sleepQ = r.sleepQuality ? SLEEP_LABELS[r.sleepQuality] : '';
+    const medComp = r.medication && r.medication.compliance ? MED_LABELS[r.medication.compliance] : '';
+    const medName = r.medication ? (r.medication.name || '') : '';
+    const symptoms = r.symptoms.join('／');
+    const memo = r.memo || '';
+    return [
+      r.date, day,
+      r.moodScore ?? '',
+      r.sleepHours ?? '',
+      sleepQ, medComp, medName, symptoms, crisis, memo,
+      r.createdAt
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+  });
+
+  const csv = '\uFEFF' + header + '\n' + rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mental_care_records_${todayString()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ===================================================
+// ユーティリティ
+// ===================================================
+function escHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ===================================================
+// 起動
+// ===================================================
+initApp();
+</script>
+</body>
+</html>
